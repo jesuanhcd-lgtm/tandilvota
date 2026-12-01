@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eef1f4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>
+(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('tv-theme')}catch(e){}
+if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+d.dataset.theme=t;})();
+</script>
+<title>Tandil Vota</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@85..100,500..800&family=Public+Sans:wght@400;500;600&display=swap">
+<style>
+/* Concepto: app de bolsillo con barra inferior; cada elección es una ficha de barras horizontales; el color identifica familias políticas. */
+:root{
+  --bg:#eef1f4; --surface:#ffffff; --ink:#15212c; --muted:#5a6a78; --line:#dbe2e8; --chip:#e4eaef; --accent:#16466f; --accent-ink:#ffffff;
+  --f0:#a3afba; --f1:#3777c2; --f2:#cf4638; --f3:#7c4cd4; --f4:#d49a12; --f5:#2a9a86; --blank:#c9d1d8; --warn-bg:#fdf1d8; --warn-ink:#6b4a00;
+  --display:'Archivo','Arial Narrow',system-ui,sans-serif; --text:'Public Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f161d; --surface:#18222c; --ink:#e8eef3; --muted:#97a6b3; --line:#2a3744; --chip:#223040; --accent:#7fb4e6; --accent-ink:#0b1722;
+  --f0:#6f7e8b; --f1:#5b9be0; --f2:#ec6b5c; --f3:#a37df0; --f4:#e2ad2f; --f5:#41bba5; --blank:#3a4856; --warn-bg:#3a2f12; --warn-ink:#f0d489; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f161d; --surface:#18222c; --ink:#e8eef3; --muted:#97a6b3; --line:#2a3744; --chip:#223040; --accent:#7fb4e6; --accent-ink:#0b1722;
+  --f0:#6f7e8b; --f1:#5b9be0; --f2:#ec6b5c; --f3:#a37df0; --f4:#e2ad2f; --f5:#41bba5; --blank:#3a4856; --warn-bg:#3a2f12; --warn-ink:#f0d489; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--text);font-size:15px;line-height:1.4;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:0 84px;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding-block:12px 8px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+h1{font-family:var(--display);font-stretch:85%;font-weight:800;font-size:22px;letter-spacing:.01em;margin:0}
+h1 span{color:var(--accent)}
+.sub{color:var(--muted);font-size:12px}
+h2{font-family:var(--display);font-weight:700;font-size:17px;margin:0 0 8px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-block:2px 10px;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px))) calc(-1 * max(16px,env(safe-area-inset-right,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px));scrollbar-width:none;scroll-snap-type:x proximity}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;background:var(--chip);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;scroll-snap-align:center;min-height:36px}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.chip.sm{font-size:13px;padding:6px 11px;min-height:32px}
+.seg{display:inline-flex;background:var(--chip);border-radius:10px;padding:3px;gap:2px}
+.seg button{padding:6px 12px;border-radius:8px;font-size:13px;font-weight:500;min-height:32px}
+.seg button[aria-pressed="true"]{background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.card{background:var(--surface);border-radius:14px;padding:16px;margin-block:10px;min-width:0}
+.hero{display:flex;flex-direction:column;gap:4px}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.win{font-family:var(--display);font-weight:800;font-size:25px;line-height:1.1;text-wrap:balance}
+.big{font-family:var(--display);font-weight:800;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
+.big small{font-size:18px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.stat{min-width:0}
+.stat b{display:block;font-family:var(--display);font-size:17px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding-block:7px;align-items:baseline}
+.row .n{font-size:14px;display:flex;gap:7px;align-items:baseline;min-width:0}
+.row .n i{flex:none;width:9px;height:9px;border-radius:50%;transform:translateY(0)}
+.row .n em{font-style:normal;overflow-wrap:anywhere}
+.row .v{font-variant-numeric:tabular-nums;font-weight:600;font-size:14px;text-align:right}
+.row .bar{grid-column:1/-1;height:8px;background:var(--chip);border-radius:4px;overflow:hidden}
+.row .bar b{display:block;height:100%;border-radius:4px}
+.row.muted .n,.row.muted .v{color:var(--muted);font-weight:400}
+.more{margin-top:6px;color:var(--accent);font-weight:600;font-size:14px;padding:8px 0}
+.note{background:var(--warn-bg);color:var(--warn-ink);border-radius:10px;padding:10px 12px;font-size:13px;margin-block:8px}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-block:4px 6px}
+.sec{font-size:13px;color:var(--muted);margin:0 0 6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;font-size:12px;font-weight:600;color:var(--muted);min-height:52px;border-radius:10px}
+nav button[aria-current="page"]{color:var(--accent)}
+nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cg{border-top:1px solid var(--line);padding-block:12px}
+.cg:first-of-type{border-top:0}
+.cg h3{font-size:15px;margin:0 0 6px;display:flex;gap:7px;align-items:baseline}
+.cg h3 i{flex:none;width:10px;height:10px;border-radius:50%}
+.mini{display:grid;grid-template-columns:78px minmax(0,1fr) 62px;gap:8px;align-items:center;font-size:13px;padding-block:3px}
+.mini .t{color:var(--muted)}
+.mini .bar{height:10px;background:var(--chip);border-radius:3px;overflow:hidden}
+.mini .bar b{display:block;height:100%;border-radius:3px}
+.mini .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.delta{font-size:13px;margin-top:6px;color:var(--muted)}
+.delta b{color:var(--ink);font-variant-numeric:tabular-nums}
+.blankrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin-top:4px}
+.blankrow div{background:var(--chip);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--muted)}
+.blankrow b{display:block;color:var(--ink);font-family:var(--display);font-size:16px;font-variant-numeric:tabular-nums}
+svg text{font-family:var(--text)}
+.chart{width:100%;height:auto;display:block;touch-action:manipulation}
+.chart .col{cursor:pointer}
+p{margin:0 0 10px}
+.prose p,.prose li{font-size:14.5px;max-width:65ch}
+.prose ul{padding-left:18px;margin:0 0 10px}
+.prose h2{margin-top:6px}
+.exp{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.exp button.act{background:var(--accent);color:var(--accent-ink);padding:11px 14px;border-radius:10px;font-weight:600;font-size:14px;text-align:left;min-height:44px}
+.exp button.act.alt{background:var(--chip);color:var(--ink)}
+.exp textarea{width:100%;min-height:130px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
+.exp .msg{font-size:13px;color:var(--muted);min-height:18px}
+.open{margin-top:8px;display:inline-block;background:var(--accent);color:var(--accent-ink);padding:9px 14px;border-radius:10px;font-weight:600;font-size:14px}
+.lc{background:var(--surface);border-radius:14px;padding:16px;margin-block:10px;min-width:0}
+.lc h3{font-family:var(--display);font-size:16.5px;line-height:1.2;margin:0 0 6px;text-wrap:balance}
+.lc p{font-size:14.5px;margin:0 0 8px;max-width:65ch}
+.lc .yr{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:4px}
+.lc .go{color:var(--accent);font-weight:600;font-size:14px;padding:6px 0;min-height:36px}
+.lc.fam{border-left:0}
+/* ---- Cabecera y boton de tema ---- */
+header{align-items:center}
+.hd-r{display:flex;align-items:center;gap:10px;min-width:0}
+.yrs{display:none}
+.theme{flex:none;width:40px;height:40px;border-radius:50%;background:var(--chip);display:grid;place-items:center;color:var(--ink)}
+.theme svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.theme .i-sun{display:none}
+:root[data-theme="dark"] .theme .i-sun{display:block}
+:root[data-theme="dark"] .theme .i-moon{display:none}
+@media (min-width:400px){.yrs{display:inline}}
+/* ---- Celular horizontal / tablet chica: barra inferior centrada ---- */
+@media (min-width:640px) and (max-width:767px){body{max-width:640px;margin-inline:auto}nav{left:50%;right:auto;width:640px;transform:translateX(-50%);border-radius:14px 14px 0 0}}
+@media (max-height:500px) and (orientation:landscape) and (max-width:767px){body{padding-block-end:60px}nav button{flex-direction:row;justify-content:center;gap:8px;min-height:44px}nav svg{width:18px;height:18px}}
+/* ---- Tablet y escritorio: navegacion arriba ---- */
+@media (min-width:768px){
+  body{max-width:960px;margin-inline:auto;font-size:16px;padding-block-end:48px}
+  header{display:grid;grid-template-columns:auto 1fr auto;gap:8px 24px;padding-block:16px 10px}
+  h1{font-size:26px;grid-column:1;grid-row:1}
+  .hd-r{grid-column:3;grid-row:1}
+  .sub{font-size:13px}
+  nav{position:static;grid-column:2;grid-row:1;justify-self:center;display:flex;gap:4px;width:auto;transform:none;background:var(--chip);border:0;border-radius:12px;padding:4px}
+  nav button{flex-direction:row;gap:8px;min-height:40px;padding:6px 14px;font-size:14px}
+  nav button[aria-current="page"]{background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.18)}
+  nav svg{width:18px;height:18px}
+  .chips{flex-wrap:wrap;overflow:visible;margin-inline:0;padding-inline:0}
+  .chip{font-size:15px}.chip.sm{font-size:14px}
+  .card,.lc{padding:20px}
+  .win{font-size:30px}.big{font-size:52px}
+  .row .n,.row .v{font-size:15px}
+  .mini{grid-template-columns:90px minmax(0,1fr) 70px;font-size:14px}
+  .lc h3{font-size:18px}.lc p,.prose p,.prose li{font-size:15.5px}
+  .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+  .cgrid .cg,.cgrid .cg:first-of-type{border:1px solid var(--line);border-radius:12px;padding:14px}
+  .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .lgrid .lc{margin:0;display:flex;flex-direction:column}
+  .lgrid .lc .go{margin-top:auto;align-self:flex-start}
+}
+/* ---- Escritorio: vistas en dos columnas ---- */
+@media (min-width:1024px){
+  body{max-width:1180px}
+  .split{display:grid;gap:0 20px;align-items:start}
+  .split.e{grid-template-columns:minmax(300px,360px) minmax(0,1fr)}
+  .split.e .side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 84px)}
+  .split.h{grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr)}
+  .split.n{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:no-preference){.card{animation:in .18s ease-out}@keyframes in{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}}
+/* ---- Análisis, compartir, importar ---- */
+nav{grid-template-columns:repeat(6,1fr)}
+@media (max-width:420px){nav button{font-size:11px}}
+.flds{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-block:8px 12px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:0}
+.sel{font:inherit;font-size:14px;color:var(--ink);background:var(--chip);border:1px solid transparent;border-radius:10px;padding:8px 10px;min-height:42px;width:100%;min-width:0}
+.sel:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.scroll{overflow-x:auto;margin-inline:-4px}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.tbl th{font-size:12px;font-weight:600;color:var(--muted);text-align:right;padding:6px 8px;white-space:nowrap}
+.tbl td{padding:7px 8px;text-align:right;border-top:1px solid var(--line)}
+.tbl td:first-child,.tbl th:first-child{text-align:left}
+.l3 td:nth-child(-n+3),.l3 th:nth-child(-n+3){text-align:left}
+.tbl.fam td[style]{background:linear-gradient(90deg,color-mix(in srgb,var(--fk) 38%,transparent) var(--w),transparent var(--w))}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.picks{display:flex;flex-wrap:wrap;gap:6px;max-height:280px;overflow:auto;margin-bottom:10px}
+.pick{text-align:left;white-space:normal;border-radius:12px;line-height:1.25}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acts button{background:var(--chip);padding:9px 14px;border-radius:10px;font-weight:600;font-size:14px;min-height:40px}
+.msg{font-size:13px;color:var(--muted);min-height:18px}
+input[type=file]{font:inherit;font-size:13px;max-width:100%}
+.split.n .prose{grid-column:1/-1}
+@media print{:root,:root[data-theme="dark"]{--bg:#fff;--surface:#fff;--ink:#000;--muted:#444;--line:#ccc;--chip:#eee;color-scheme:light}
+nav,.theme,.chips,.acts,.more,.seg,.open{display:none!important}header{position:static}body{max-width:none;padding-inline:0}.card{break-inside:avoid}.split{display:block!important}}
+</style>
+
+<header>
+  <h1>Tandil <span>Vota</span></h1>
+  <div class="hd-r">
+    <div class="sub" id="hsub"><span class="yrs">1983-2025 · </span>22 elecciones</div>
+    <button id="theme" class="theme" type="button" aria-label="Cambiar a tema oscuro" title="Cambiar tema"><svg class="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <nav aria-label="Secciones">
+    <button data-tab="eleccion"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Elección</button>
+    <button data-tab="cargos"><svg viewBox="0 0 24 24"><path d="M3 7h14M3 12h18M3 17h10"/></svg>Cargos</button>
+    <button data-tab="historia"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 8-9"/><path d="M3 21h18"/></svg>Historia</button>
+    <button data-tab="analisis"><svg viewBox="0 0 24 24"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>Análisis</button>
+    <button data-tab="lectura"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.6 6.7 19.6l1.1-6L3.4 9.4l6-.8z"/></svg>Lectura</button>
+    <button data-tab="notas"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Notas</button>
+  </nav>
+</header>
+<main id="app"></main>
+
+<script>
+const D = {"1983":{"Intendente y Concejales":{"l":[["Unión Cívica Radical",22856,2],["Partido Justicialista",22062,1],["Movimiento de Integración y Desarrollo",1670,0],["Acción Municipalista de Tandil",1629,0],["Partido Demócrata Cristiano",1404,0],["Partido Intransigente",1121,0],["Alianza Demócrata Socialista",446,0],["Partido Comunista",272,4],["Alianza Federal",186,0],["Movimiento al Socialismo",165,4],["Partido Socialista Popular",74,4],["Frente de Izquierda Popular",61,4]],"b":2650,"n":150,"pad":63134,"ap":false}},"1985":{"Concejales":{"l":[["Frente Renovador Justicia, Democracia y Participación",22563,1],["Unión Cívica Radical",18732,2],["Acción Municipalista de Tandil",3345,0],["Partido Intransigente",2631,0],["Alianza Centro (UCD-PCA)",2483,2],["Frente Justicialista de Liberación",1642,1],["Unidad Socialista",765,4],["Frente del Pueblo",365,0],["Partido Federal",260,0],["Partido Humanista",156,0]],"b":976,"n":387,"pad":63333,"ap":true}},"1987":{"Intendente y Concejales":{"l":[["Frente Justicialista Renovador",24722,1],["Unión Cívica Radical",22251,2],["Alianza UCeDé-PDP-UC-UCD",2983,2],["Acción Municipal de Tandil",1789,0],["Partido Intransigente",1099,0],["Alianza Confederación Laborista",999,0],["Alianza Unidad Socialista",698,4],["Movimiento al Socialismo",178,4],["Frente Amplio de Liberación",172,0],["Movimiento Patriótico de Liberación",65,0]],"b":1407,"n":195,"pad":65350,"ap":true}},"1989":{"Concejales":{"l":[["Frente Justicialista de Unidad Popular",23632,1],["Unión Cívica Radical",19255,2],["Alianza de Centro",7386,2],["Alianza Unidad Socialista",1540,4],["Alianza Izquierda Unida",1278,4],["Partido Humanista",283,0]],"b":5084,"n":250,"pad":66700,"ap":true}},"1991":{"Intendente y Concejales":{"l":[["Fuerza Republicana",21843,5],["Unión Cívica Radical",15077,2],["Frente Justicialista Federal",14756,1],["Alianza Unidad Socialista-Democracia Popular",1211,4],["Otros (sin dato en el PDF)",800,0],["Mov. por la Dignidad y la Independencia",724,0],["Movimiento al Socialismo",483,4]],"b":2875,"n":490,"pad":69200,"ap":true}},"1993":{"Concejales":{"l":[["Fuerza Republicana",21231,5],["Frente Justicialista Federal",18116,1],["Unión Cívica Radical",10138,2],["Mov. por la Dignidad y la Independencia",2168,0],["Frente Grande",1348,0],["Junta Vecinal de Tandil",1090,0],["Frente Amplio",810,0],["Alianza Popular",175,0],["Partido Humanista",4,0]],"b":4170,"n":766,"pad":71871,"ap":true}},"1995":{"Intendente y Concejales":{"l":[["Apertura Independiente de Tandil",23572,5],["Frente Justicialista Federal",17694,1],["Unión Cívica Radical",11565,2],["Frente del País Solidario",3725,0],["Junta Vecinal de Tandil",940,0],["Mov. por la Dignidad y la Independencia",533,0],["Partido Comunista",234,4],["Partido Humanista",103,0]],"b":3701,"n":524,"pad":73750,"ap":true}},"1997":{"Concejales":{"l":[["Alianza para el Trabajo, la Justicia y la Educación",24093,2],["Frente Justicialista Bonaerense",20631,1],["Apertura Independiente de Tandil",8004,5],["Alianza Acción por la República",3131,5],["Frente del País",1236,0],["Partido Humanista Ecologista",581,0]],"b":4098,"n":785,"pad":76583,"ap":false}},"1999":{"Intendente y Concejales":{"l":[["Acción por la República",19803,5],["Alianza para el Trabajo, la Justicia y la Educación",18323,2],["Concertación Justicialista para el Cambio",14510,1],["Apertura Independiente de Tandil",5355,5],["Unión del Centro Democrático",3570,2],["Unidad Bonaerense",544,0],["Partido Humanista",382,0]],"b":4625,"n":561,"pad":78911,"ap":false}},"2001":{"Concejales":{"l":[["Partido Justicialista",9952,1],["Apertura Independiente",6989,5],["Alianza para el Trabajo, la Justicia y la Educación",6254,2],["Frente Polo Social",5406,0],["Partido Socialista",2571,4],["Unión del Centro Democrático",1991,2],["Acción por la República",1739,5],["Partido Humanista",1600,0],["Partido Unidad Federalista (PAUFE)",1303,0],["Izquierda Unida",1132,4],["Frente Compromiso Social",879,0],["Frente Renovador Popular (FREPEBA)",870,0],["Partido del Obrero",666,4],["Partido Popular de la Reconstrucción",306,0],["Partido Laborista",229,0],["Partido Progreso Social",4,0]],"b":5350,"n":14081,"pad":81312,"ap":false}},"2003":{"Gobernador":{"l":[["Partido Justicialista",22674,1],["Unión Cívica Radical",9116,2],["Alianza Acción Federalista para Bs. As. - AFEBA",4197,0],["Alianza Afirm. para una República Igualitaria - ARI",3844,0],["Alianza Frente Popular Bonaerense - FREPOBO",3818,0],["Alianza Movimiento Federal para Recrear el Crecimiento",2701,0],["Alianza Izquierda Unida - Partido Socialista",955,4],["Partido Humanista Ecologista",707,0],["Partido del Obrero",340,4],["Movimiento de Integración y Desarrollo - MID",256,0],["Partido del Socialista Auténtico",231,0],["Partido Popular de la Reconstrucción - PPR",225,0],["Política Abierta para la Integridad Social",222,0],["Partido Demócrata Cristiano",158,0],["Movimiento Vecinalista Provincial - Movepro",149,0],["Frente Polo Social para la Victoria",117,1],["Alianza Frente Cambia Buenos Aires",99,0],["Movimiento por la Justicia Social - MOJUSO",12,0]],"b":9530,"n":918},"Diputados prov.":{"l":[["Partido Justicialista",19623,1],["Unión Cívica Radical",10516,2],["Alianza Afirm. para una República Igualitaria - ARI",4080,0],["Alianza Movimiento Federal para Recrear el Crecimiento",2977,0],["Alianza Frente Popular Bonaerense - FREPOBO",2264,0],["Alianza Acción Federalista para Bs. As. - AFEBA",2046,0],["Alianza Izquierda Unida - Partido Socialista",1004,4],["Partido Humanista Ecologista",756,0],["Volunt. para la Integración y el Desarrollo Autónomo - VIDA",473,0],["Partido del Obrero",362,4],["Partido Popular de la Reconstrucción - PPR",256,0],["Partido del Socialista Auténtico",254,0],["Acción Marplatense",227,0],["Alianza Frente Cambia Buenos Aires",182,0],["Partido Demócrata Cristiano",156,0],["Movimiento Vecinalista Provincial - Movepro",148,0],["Frente Polo Social para la Victoria",116,1],["Movimiento por la Justicia Social - MOJUSO",3,0],["Partido Nacionalista Constitucional",2,0],["Partido Auténtico",1,0]],"b":13915,"n":908},"Intendente":{"l":[["Unión Cívica Radical",20031,2],["Partido Justicialista",19722,1],["Apertura Independiente",4293,5],["Alianza Afirm. para una República Igualitaria - ARI",3018,0],["Alianza Movimiento Federal para Recrear el Crecimiento",1983,0],["Conciencia Solidaria",1609,0],["Alianza Frente Popular Bonaerense - FREPOBO",1266,0],["Alianza Acción Federalista para Bs. As. - AFEBA",1044,0],["Alianza Izquierda Unida - Partido Socialista",633,4],["Partido Humanista Ecologista",609,0],["Frente por la Lealtad",352,0],["Vecinos por Tandil",329,0],["Partido del Obrero",297,4],["Movimiento de Integración y Desarrollo - MID",282,0],["Partido Popular de la Reconstrucción - PPR",243,0],["Partido Demócrata Cristiano",15,0]],"b":3568,"n":975}},"2005":{"Senadores prov.":{"l":[["Frente para la Victoria",25531,1],["Unión Cívica Radical",10670,2],["Frente Justicialista",7092,1],["Propuesta Republicana",2885,0],["Afirmación para UNA República Igualitaria",2644,0],["Encuentro Amplio",1262,0],["Partido Humanista",996,0],["Confederación Vecinal",567,0],["Partido Obrero",555,4],["Movimiento de Integración y Desarrollo",425,0],["Mov.socialista de los Trabajadores",276,4],["Partido Autonomista",194,0],["Frente MAS - PTS",194,4],["Partido Popular de la Reconstrucción",173,0],["Frente Popular",162,0],["Movimiento Vecinalista Provincial",155,0],["Partido Socialista Auténtico",8,0]],"b":8922,"n":1343},"Concejales":{"l":[["Unión Cívica Radical",21919,2],["Frente para la Victoria",15760,1],["Partido Justicialista",7918,1],["Encuentro Amplio",2510,0],["Propuesta Republicana",1978,0],["Afirmación para UNA República Igualitaria",1760,0],["Partido Unidad Federalista",1389,0],["Partido Humanista",1015,0],["Confederación Vecinal",652,0],["Partido Obrero",616,4],["Movimiento de Integración y Desarrollo",547,0],["Federación Demócrata Cristiana de Renovación Federal",5,0]],"b":6623,"n":1362}},"2007":{"Gobernador":{"l":[["Frente para la Victoria",28975,1],["Frente Coalición Cívica",8121,0],["Unión PRO",7111,0],["Unión Cívica Radical",6791,2],["Unión de Centro Democratico",2219,0],["Sociedad Justa",821,0],["Partido Socialista Auténtico",638,0],["Partido Unidad Federalista (PA.U.FE.)",605,0],["Recrear para el Crecimiento",583,0],["Vamos",458,0],["Partido Obrero",363,4],["Partido de los Comunistas de la Pcia",253,4],["Frente PTS - MAS - Izquierda Socialista",231,4],["Unión Popular",229,0],["Movimiento Socialista de los Trabajadores",228,4],["Movimiento Independiente de Jubilados y Desocupados",151,0]],"b":9067,"n":447},"Diputados prov.":{"l":[["Frente para la Victoria",23038,1],["Concertación UNA",9143,0],["Frente Coalición Cívica",7788,0],["Unión PRO",4379,0],["Unión de Centro Democratico",2457,0],["Recrear para el Crecimiento",750,0],["Partido Socialista Auténtico",621,0],["Partido Obrero",390,4],["Partido Unidad Federalista (PA.U.FE.)",370,0],["Vamos",279,0],["Partido de los Comunistas de la Pcia",276,4],["Movimiento Socialista de los Trabajadores",253,4],["Frente PTS - MAS - Izquierda Socialista",253,4],["Movimiento Independiente de Jubilados y Desocupados",146,0],["Convocatoria de Integración Ciudadana",80,0]],"b":16624,"n":444},"Intendente":{"l":[["Unión Cívica Radical",31550,2],["Frente para la Victoria",16224,1],["Unión de Centro Democratico",3237,0],["Afirmación para UNA República Igualitaria (A.R.I.)",2863,0],["Unión PRO",1927,0],["Apertura Independiente",1337,5],["Recrear para el Crecimiento",519,0],["Partido Obrero",505,4],["Partido de los Comunistas de la Pcia",358,4],["Movimiento Socialista de los Trabajadores",215,4]],"b":8097,"n":459}},"2009":{"Concejales":{"l":[["Unión Cívica Radical",27501,2],["Partido Justicialista",14842,0],["Unión PRO",13025,0],["Tandil para Todos",2712,0],["Nuevo Encuentro",1529,0],["Política Obrera",702,4],["Frente es Posible",535,0],["Nueva Unión Ciudadana (N.U.C)",266,0],["Movimiento Independiente de Jubilados",239,0]],"b":4461,"n":1047}},"2011":{"Gobernador":{"l":[["Frente para la Victoria",30707,1],["Unión para el Desarrollo Social",16722,2],["Frente Amplio Progresista",8332,0],["Frente Popular",3702,0],["Nuevo Encuentro (NE)",2943,0],["Frente de Izquierda y de los Trabajadores",1448,4],["Coalición Civica-afirmacion para UNA República Igualitaria (A.R.I.)",1249,0]],"b":11041,"n":527},"Diputados prov.":{"l":[["Frente para la Victoria",27411,1],["Unión para el Desarrollo Social",17829,2],["Frente Amplio Progresista",7369,0],["Frente Popular",3749,0],["Compromiso Federal",3199,0],["Nuevo Encuentro (NE)",2627,0],["Frente de Izquierda y de los Trabajadores",1557,4],["Coalición Civica-afirmacion para UNA República Igualitaria (A.R.I.)",1492,0]],"b":10898,"n":540},"Intendente":{"l":[["Unión para el Desarrollo Social",34656,2],["Frente para la Victoria",22992,1],["Frente Popular",3429,0],["Frente Amplio Progresista",3108,0],["Nuevo Encuentro (NE)",1992,0],["Compromiso Federal",1867,0],["Frente de Izquierda y de los Trabajadores",1212,4],["Coalición Civica-afirmacion para UNA República Igualitaria (A.R.I.)",716,0]],"b":6099,"n":600}},"2013":{"Senadores prov.":{"l":[["Frente Progresista Cívico y Social",22075,2],["Frente Renovador",20788,0],["Alianza Frente para la Victoria",20369,1],["Unidos por  la Libertad y el Trabajo",5868,0],["Frente de Izquierda y de los Trabajadores",3653,4],["Unión con Fe",1272,0]],"b":5149,"n":996},"Concejales":{"l":[["Frente Progresista Cívico y Social",30506,2],["Alianza Frente para la Victoria",19720,1],["Frente Renovador",15775,0],["Unidos por  la Libertad y el Trabajo",5725,0],["Frente de Izquierda y de los Trabajadores",3610,4]],"b":3803,"n":1031}},"2015":{"Gobernador":{"l":[["Alianza Cambiemos Buenos Aires",40032,2],["Alianza Frente para la Victoria",20893,1],["Alianza Unidos por UNA Nueva Alternativa (UNA)",11297,0],["Alianza Frente de Izquierda y los Trabajadores",2455,4],["Alianza Progresistas",1968,0]],"b":6915,"n":591},"Diputados prov.":{"l":[["Alianza Cambiemos Buenos Aires",37055,2],["Alianza Frente para la Victoria",20893,1],["Alianza Unidos por UNA Nueva Alternativa (UNA)",11028,0],["Alianza Frente de Izquierda y los Trabajadores",2703,4],["Alianza Progresistas",2652,0]],"b":9222,"n":598},"Intendente":{"l":[["Alianza Cambiemos Buenos Aires",44140,2],["Alianza Frente para la Victoria",18366,1],["Alianza Unidos por UNA Nueva Alternativa (UNA)",9011,0],["Alianza Frente de Izquierda y los Trabajadores",2196,4],["Alianza Progresistas",2038,0],["Patria Grande",1852,0]],"b":5878,"n":670}},"2017":{"Senadores prov.":{"l":[["Alianza Cambiemos Buenos Aires",42428,2],["Alianza Unidad Ciudadana",20575,1],["Alianza 1 País",9202,0],["Alianza Frente Justicialista",2863,1],["Alianza Frente de Izquierda y de los Trabajadores",2749,4]],"b":4049,"n":806},"Concejales":{"l":[["Alianza Cambiemos Buenos Aires",37915,2],["Alianza Unidad Ciudadana",19319,1],["Alianza 1 País",13499,0],["Alianza Frente Justicialista",3118,1],["Patria Grande",2766,0],["Alianza Frente de Izquierda y de los Trabajadores",2093,4]],"b":3024,"n":938}},"2019":{"Gobernador":{"l":[["Juntos por el Cambio",43194,2],["Frente de Todos",34299,1],["Consenso Federal",4791,0],["Fte de Izq. y de Trabajadores-unidad",1649,0],["Frente Nos",816,0]],"b":3779,"n":616},"Diputados prov.":{"l":[["Juntos por el Cambio",42670,2],["Frente de Todos",33798,1],["Consenso Federal",4763,0],["Fte de Izq. y de Trabajadores-unidad",1846,0],["Frente Nos",879,0]],"b":4565,"n":623},"Intendente":{"l":[["Juntos por el Cambio",46161,2],["Frente de Todos",33147,1],["Consenso Federal",3725,0],["Fte de Izq. y de Trabajadores-unidad",1214,0]],"b":4245,"n":652}},"2021":{"Senadores prov.":{"l":[["Alianza Juntos",40322,2],["Frente de Todos",20655,1],["Alianza Avanza Libertad",5600,3],["Frente de Izquierda y de Trabajadores - Unidad",3458,4],["Frente Vamos con vos",2663,0]],"b":6810,"n":1297},"Concejales":{"l":[["Alianza Juntos",37842,2],["Frente de Todos",19897,1],["Acción Tandilense de Tandil",6368,0],["Alianza Avanza Libertad",4819,3],["Frente de Izquierda y de Trabajadores - Unidad",3034,4],["Frente Vamos con vos",2691,0],["Partido Unión Celeste y Blanco",2578,0]],"b":2044,"n":1532}},"2023":{"Gobernador":{"l":[["Juntos por el Cambio",28801,2],["Unión por la Patria",25381,1],["La Libertad Avanza",22768,3],["Frente de Izquierda y Trabajadores Unidad",2494,4]],"b":9892,"n":772},"Diputados prov.":{"l":[["Juntos por el Cambio",28837,2],["Unión por la Patria",24558,1],["La Libertad Avanza",22544,3],["Frente de Izquierda y Trabajadores Unidad",2614,4]],"b":10781,"n":774},"Intendente":{"l":[["Juntos por el Cambio",35551,2],["Unión por la Patria",24577,1],["La Libertad Avanza",18630,3],["Frente de Izquierda y Trabajadores Unidad",2140,4]],"b":8358,"n":852}},"2025":{"Senadores prov.":{"l":[["Alianza La Libertad Avanza",27714,3],["Alianza Fuerza Patria",25066,1],["Alianza Somos Buenos Aires",8741,0],["Alianza Potencia",1820,0],["Frente de Izquierda y de Trabajadores - Unidad",1680,4],["Alianza Unión y Libertad",443,0],["Partido Política Obrera",387,4],["Alianza Unión Liberal",358,0],["Movimiento  Avanzada Socialista",287,4],["Valores Republicanos",257,0],["Partido Libertario",219,0],["Construyendo Porvenir",163,0],["Partido Frente Patriota Federal",140,0],["Partido Tiempo de Todos",97,0],["Alianza es con vos es con nosotros",1,0]],"b":7504,"n":0},"Concejales":{"l":[["Alianza Fuerza Patria",24773,1],["Alianza La Libertad Avanza",24521,3],["Alianza Somos Buenos Aires",9997,0],["Espacio Abierto para el Desarrollo y la Integración Social",7080,0],["Frente de Izquierda y de Trabajadores - Unidad",1835,4],["Alianza Potencia",1518,0],["Alianza Unión Liberal",356,0],["Partido Libertario",203,0]],"b":4594,"n":0}}};
+try { const X = JSON.parse(localStorage.getItem('tv-extra') || '{}'); for (const y in X) D[y] = Object.assign(D[y] || {}, X[y]); } catch(e){}
+const FAM = ['Otras fuerzas','Peronismo','UCR y sucesores','Libertarios','Izquierda','Línea Zanatelli'];
+const FAMHELP = ['Resto de las listas','PJ, Frente para la Victoria, Frente de Todos, Unión por la Patria, Fuerza Patria y variantes','UCR, Alianzas con la UCR, Unión para el Desarrollo Social, Cambiemos, Juntos por el Cambio','La Libertad Avanza y Avanza Libertad','Frentes de izquierda, partidos obreros y socialistas','Fuerza Republicana, Apertura Independiente, Acción por la República'];
+const ORDER = ['Gobernador','Senadores prov.','Diputados prov.','Intendente','Intendente y Concejales','Concejales'];
+const SHORT = {'Gobernador':'Gobernador','Senadores prov.':'Senadores','Diputados prov.':'Diputados','Intendente':'Intendente','Intendente y Concejales':'Intend. y Conc.','Concejales':'Concejales'};
+const NOTES = {
+ '2015':'El archivo repite 20.893 votos del Frente para la Victoria en Gobernador y en Diputados. Parece un error de carga.',
+ '2025':'El archivo no trae votos nulos, así que los emitidos están subestimados.',
+ '1991':'El PDF deja 800 votos sin asignar a partidos; figuran como "Otros".',
+ '2001':'Votaron nulo 23 de cada 100. El PJ suma 30,6% si se le agregan los partidos con candidatos comunes.',
+ '1999':'La Junta acumuló los votos de Acción por la República y la UCD a la Concertación para repartir bancas. Acá figuran por separado.',
+ '2009':'El archivo solo trae Concejales.',
+ '2015b':''
+};
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const pc = x => (Math.round(x * 10) / 10).toFixed(1).replace('.', ',') + '%';
+const years = Object.keys(D).sort();
+const cargosOf = y => ORDER.filter(c => D[y][c]);
+const muni = y => ['Intendente y Concejales','Intendente','Concejales'].find(c => D[y][c]);
+function stats(y, c){
+  const d = D[y][c]; const P = d.l.reduce((s, x) => s + x[1], 0);
+  const n = y === '2025' ? null : d.n; const E = P + d.b + (n || 0);
+  return {d, P, E, b: d.b, n, l: d.l, pad: d.pad, ap: d.ap};
+}
+function famShares(y, c){
+  const s = stats(y, c); const f = [0,0,0,0,0,0];
+  s.l.forEach(x => { f[x[2]] += x[1]; });
+  return f.map(v => v / s.P * 100);
+}
+const S = {tab: 'eleccion', year: '2025', cargo: 'Concejales', pct: true, all: false, cy: '2023', cpct: false, hy: '2025', metric: 'emit'};
+try { const h = location.hash.slice(1); if (['eleccion','cargos','historia','analisis','lectura','notas'].includes(h)) S.tab = h; } catch(e){}
+
+function chipsYears(list, cur, attr){
+  return '<div class="chips" role="group" aria-label="Año">' + list.map(y => `<button class="chip" ${attr}="${y}" aria-pressed="${y === cur}">${y}</button>`).join('') + '</div>';
+}
+function bar(name, fam, v, max, label, cls){
+  const w = max > 0 ? Math.max(v / max * 100, v > 0 ? 1.2 : 0) : 0;
+  const col = fam === 'blank' ? 'var(--blank)' : `var(--f${fam})`;
+  return `<div class="row ${cls || ''}"><div class="n"><i style="background:${col}"></i><em>${esc(name)}</em></div><div class="v">${label}</div><div class="bar"><b style="width:${w}%;background:${col}"></b></div></div>`;
+}
+
+function viewEleccion(){
+  const y = S.year; const cs = cargosOf(y);
+  if (!cs.includes(S.cargo)) S.cargo = muni(y);
+  const st = stats(y, S.cargo); const l = st.l;
+  const w = l[0], s2 = l[1];
+  const wp = w[1] / st.P * 100, margin = s2 ? (w[1] - s2[1]) / st.P * 100 : 0;
+  const lim = S.all ? l.length : 8; const max = w[1];
+  let part = '';
+  if (st.pad) part = `<div class="stat"><b>${pc(st.E / st.pad * 100)}</b><span>participación${st.ap ? ' (aprox.)' : ''}</span></div>`;
+  else part = `<div class="stat"><b>${pc(st.P / st.E * 100)}</b><span>votó una lista</span></div>`;
+  const rows = l.slice(0, lim).map(x => bar(x[0], x[2], x[1], max, S.pct ? pc(x[1] / st.P * 100) : fmt(x[1]))).join('');
+  const rest = l.length - lim;
+  const note = NOTES[y] ? `<div class="note">${esc(NOTES[y])}</div>` : '';
+  const sec = S.pct ? 'Porcentaje de votos positivos' : 'Votos';
+  const blank = bar('Voto en blanco', 'blank', st.b, max, S.pct ? pc(st.b / st.E * 100) + ' del total' : fmt(st.b), 'muted');
+  const nulo = st.n === null ? '' : bar('Votos nulos', 'blank', st.n, max, S.pct ? pc(st.n / st.E * 100) + ' del total' : fmt(st.n), 'muted');
+  const cargoSel = cs.length > 1 ? `<div class="chips" role="group" aria-label="Cargo">${cs.map(c => `<button class="chip sm" data-c="${esc(c)}" aria-pressed="${c === S.cargo}">${esc(SHORT[c])}</button>`).join('')}</div>` : '';
+  return `${chipsYears(years, y, 'data-y')}${cargoSel}
+  <div class="split e"><div class="side">
+  <section class="card hero">
+    <div class="eyebrow">${y} · ${esc(S.cargo)}</div>
+    <div class="win">${esc(w[0])}</div>
+    <div class="big">${String(Math.round(wp * 10) / 10).replace('.', ',')}<small>%</small></div>
+    <div class="sub">${s2 ? `${pc(margin).replace('%',' puntos')} sobre ${esc(s2[0])} (${pc(s2[1] / st.P * 100)})` : ''}</div>
+    <div class="stats">
+      <div class="stat"><b>${fmt(st.E)}</b><span>votos emitidos</span></div>
+      <div class="stat"><b>${pc(st.b / st.E * 100)}</b><span>en blanco</span></div>
+      ${part}
+    </div>
+  </section>
+  ${note}</div>
+  <div class="main"><section class="card">
+    <div class="tools"><h2>${l.length} listas</h2>
+      <div class="seg" role="group" aria-label="Unidad"><button data-pct="1" aria-pressed="${S.pct}">%</button><button data-pct="0" aria-pressed="${!S.pct}">Votos</button></div></div>
+    <p class="sec">${sec}</p>
+    ${rows}
+    ${rest > 0 ? `<button class="more" data-all="1">Ver las ${rest} restantes</button>` : (S.all && l.length > 8 ? '<button class="more" data-all="0">Ver menos</button>' : '')}
+    ${blank}${nulo}
+    <div class="legend">${FAM.map((f, i) => `<span><i style="background:var(--f${i})"></i>${f}</span>`).join('')}</div>
+    <div class="acts"><button data-sh="txt">Compartir</button><button data-sh="img">Imagen</button><button data-sh="print">Imprimir / PDF</button></div><div class="msg" role="status">${esc(S.shMsg || '')}</div>
+    <button class="more" data-tab="notas">Exportar estos datos →</button>
+  </section></div></div>`;
+}
+
+function viewCargos(){
+  const ys = years.filter(y => cargosOf(y).length > 1 || y === '2009');
+  if (!ys.includes(S.cy)) S.cy = ys[ys.length - 1];
+  const y = S.cy; const cs = cargosOf(y);
+  const names = {};
+  cs.forEach(c => { const st = stats(y, c); st.l.forEach(x => { const p = x[1] / st.P * 100; const o = names[x[0]] || (names[x[0]] = {f: x[2], max: 0, maxv: 0, by: {}}); o.by[c] = {v: x[1], p}; o.max = Math.max(o.max, p); o.maxv = Math.max(o.maxv, x[1]); }); });
+  const list = Object.entries(names).filter(([n, o]) => o.max >= 4).sort((a, b) => b[1].maxv - a[1].maxv).slice(0, 8);
+  const scale = Math.max(...list.map(([n, o]) => S.cpct ? o.max : o.maxv));
+  const blanks = cs.map(c => { const st = stats(y, c); return `<div><b>${pc(st.b / st.E * 100)}</b>${esc(SHORT[c])}</div>`; }).join('');
+  const cards = list.map(([n, o]) => {
+    const mini = cs.map(c => { const e = o.by[c]; const v = e ? (S.cpct ? e.p : e.v) : 0; const lab = e ? (S.cpct ? pc(e.p) : fmt(e.v)) : '—'; return `<div class="mini"><span class="t">${esc(SHORT[c])}</span><div class="bar"><b style="width:${scale ? v / scale * 100 : 0}%;background:var(--f${o.f})"></b></div><span class="v">${lab}</span></div>`; }).join('');
+    const i = o.by['Intendente'], g = o.by['Gobernador'];
+    let dl = '';
+    if (i && g) { const d = i.v - g.v; dl = `<div class="delta">Intendente menos Gobernador: <b>${d > 0 ? '+' : d < 0 ? '−' : ''}${fmt(Math.abs(d))}</b> votos</div>`; }
+    else { const s = o.by['Senadores prov.'], c = o.by['Concejales']; if (s && c) { const d = c.v - s.v; dl = `<div class="delta">Concejales menos Senadores: <b>${d > 0 ? '+' : d < 0 ? '−' : ''}${fmt(Math.abs(d))}</b> votos</div>`; } }
+    return `<div class="cg"><h3><i style="background:var(--f${o.f})"></i>${esc(n)}</h3>${mini}${dl}</div>`;
+  }).join('');
+  const hint = cs.length === 1 ? '<div class="note">Ese año el archivo solo trae un cargo.</div>' : '';
+  return `${chipsYears(ys, y, 'data-cy')}
+  <section class="card">
+    <div class="tools"><h2>Corte de boleta ${y}</h2>
+      <div class="seg" role="group" aria-label="Unidad"><button data-cp="1" aria-pressed="${S.cpct}">%</button><button data-cp="0" aria-pressed="${!S.cpct}">Votos</button></div></div>
+    <p class="sec">Cada fuerza en cada cargo, el mismo día. Voto en blanco por cargo:</p>
+    <div class="blankrow">${blanks}</div>
+  </section>
+  ${hint}
+  <section class="card"><div class="cgrid">${cards || '<p class="sub">No hay listas con 4% o más.</p>'}</div></section>`;
+}
+
+function mval(y){
+  const c = muni(y), st = stats(y, c);
+  if (S.metric === 'emit') return st.E;
+  if (S.metric === 'blank') return st.b / st.E * 100;
+  return st.pad ? st.E / st.pad * 100 : null;
+}
+function viewHistoria(){
+  const W = 340, H = 210, L = 4, R = 4, T = 8, B = 22, bw = (W - L - R) / years.length;
+  let svg = '';
+  years.forEach((y, i) => {
+    const f = famShares(y, muni(y)); let acc = 0; const x = L + i * bw;
+    f.forEach((v, k) => { const h = v / 100 * (H - T - B); const yy = H - B - acc - h; acc += h; if (v > 0) svg += `<rect x="${x + 1}" y="${yy}" width="${bw - 2}" height="${Math.max(h, 0)}" fill="var(--f${k})"/>`; });
+    const sel = y === S.hy;
+    svg += `<rect class="col" data-hy="${y}" x="${x}" y="${T}" width="${bw}" height="${H - T - B}" fill="transparent" ${sel ? 'stroke="var(--ink)" stroke-width="1.6"' : ''}><title>${y}</title></rect>`;
+    if (sel || (i % 4 === 0 && Math.abs(i - years.indexOf(S.hy)) > 1)) svg += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle" font-size="9.5" fill="var(--muted)" ${sel ? 'font-weight="700" style="fill:var(--ink)"' : ''}>${y}</text>`;
+  });
+  const c = muni(S.hy), st = stats(S.hy, c), f = famShares(S.hy, c);
+  const fr = f.map((v, k) => [k, v]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="row" style="padding-block:4px"><div class="n"><i style="background:var(--f${k})"></i><em>${FAM[k]}</em></div><div class="v">${pc(v)}</div></div>`).join('');
+  // métrica
+  const vals = years.map(y => mval(y));
+  const present = vals.filter(v => v !== null);
+  const mx = Math.max(...present) * 1.08;
+  const H2 = 150, bw2 = (W - L - R) / years.length; let s2 = '';
+  years.forEach((y, i) => { const v = vals[i]; if (v === null) return; const h = v / mx * (H2 - 22 - 14); const x = L + i * bw2; const sel = y === S.hy;
+    s2 += `<rect class="col" data-hy="${y}" x="${x + 1.5}" y="${H2 - 22 - h}" width="${bw2 - 3}" height="${h}" rx="2" fill="${sel ? 'var(--accent)' : 'var(--f0)'}"><title>${y}</title></rect>`;
+    if (sel) s2 += `<text x="${Math.min(Math.max(x + bw2 / 2, 26), W - 26)}" y="${H2 - 22 - h - 5}" text-anchor="middle" font-size="11" font-weight="700" style="fill:var(--ink)">${S.metric === 'emit' ? fmt(v) : pc(v)}</text>`;
+    if (sel || (i % 4 === 0 && Math.abs(i - years.indexOf(S.hy)) > 1)) s2 += `<text x="${x + bw2 / 2}" y="${H2 - 6}" text-anchor="middle" font-size="9.5" fill="var(--muted)">${y}</text>`; });
+  const mt = {emit: 'Votos emitidos', blank: 'Voto en blanco (% de emitidos)', part: 'Participación (% del padrón, hasta 2001)'}[S.metric];
+  const cur = mval(S.hy);
+  return `<div class="split h"><div class="main"><section class="card">
+    <h2>Voto municipal por familia política</h2>
+    <p class="sec">Una columna por elección. Intendente donde se votó; si no, Concejales. Tocá una columna.</p>
+    <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Porcentaje de voto municipal por familia política, 1983 a 2025">${svg}</svg>
+    <div class="legend">${FAM.map((f, i) => `<span><i style="background:var(--f${i})"></i>${f}</span>`).join('')}</div>
+  </section></div><div class="side">
+  <section class="card">
+    <div class="eyebrow">${S.hy} · ${esc(c)}</div>
+    <div class="win" style="font-size:20px;margin-block:2px 8px">${esc(st.l[0][0])} ${pc(st.l[0][1] / st.P * 100)}</div>
+    ${fr}
+    <button class="open" data-open="${S.hy}">Ver la elección completa</button>
+  </section>
+  <section class="card">
+    <h2>${mt}</h2>
+    <div class="chips" role="group" aria-label="Métrica" style="padding-top:0">
+      <button class="chip sm" data-m="emit" aria-pressed="${S.metric === 'emit'}">Emitidos</button>
+      <button class="chip sm" data-m="blank" aria-pressed="${S.metric === 'blank'}">Blanco</button>
+      <button class="chip sm" data-m="part" aria-pressed="${S.metric === 'part'}">Participación</button></div>
+    <svg class="chart" viewBox="0 0 ${W} ${H2}" role="img" aria-label="${mt} por elección">${s2}</svg>
+    <p class="sub" style="margin-top:6px">${cur === null ? 'Sin dato de padrón para ' + S.hy + '.' : S.hy + ': ' + (S.metric === 'emit' ? fmt(cur) + ' votos emitidos' : pc(cur))}</p>
+  </section></div></div>`;
+}
+
+
+const LEC = {
+ etapas: [
+  {y:'1983-1989', h:'Bipartidismo UCR-PJ', p:'UCR y peronismo sumaron 86,5% en 1983, 78,0% en 1985, 85,5% en 1987 y 80,4% en 1989. La UCR ganó 1983 por 794 votos; el peronismo encabezó 1985, 1987 y 1989.', go:'historia:1983', gl:'Ver 1983'},
+  {y:'1991-1999', h:'La línea Zanatelli', p:'Fuerza Republicana (1991 y 1993), Apertura Independiente (1995) y Acción por la República (1999) ganaron cuatro de las cinco elecciones. La UCR cayó de 44,0% en 1983 a 18,4% en 1993.', go:'eleccion:1995', gl:'Ver 1995'},
+  {y:'2001-2011', h:'Crisis y hegemonía radical', p:'2001: 16 listas con votos, la primera con 23,8%, y 23% de votos nulos. 2003: la UCR le gana al PJ por 309 votos. Después, la UCR y sus sucesores: 39,1% (2005), 53,7% (2007), 44,8% (2009) y 49,5% (2011).', go:'eleccion:2007', gl:'Ver 2007'},
+  {y:'2013-2025', h:'Polarización y tercera fuerza', p:'Cambiemos y Juntos por el Cambio ganaron todas las elecciones de 2015 a 2023. En 2019 las dos primeras fuerzas sumaron 94,1% en Intendente. En 2023 aparece La Libertad Avanza (23,0%) y en 2025 empata en el primer lugar en Concejales.', go:'eleccion:2025', gl:'Ver 2025'}
+ ],
+ tend: [
+  {h:'El Intendente lo gana el espacio no peronista', p:'De 2003 a 2023 ganaron la UCR (2003, 2007), Unión para el Desarrollo Social (2011), Cambiemos (2015) y Juntos por el Cambio (2019, 2023), con entre 35,9% y 56,9% de los votos positivos. El peronismo no gana la Intendencia desde 1987: son nueve elecciones seguidas.', go:'historia:2023', gl:'Ver la serie'},
+  {h:'El peronismo rinde más lejos de la Intendencia', p:'Sacó más votos para Gobernador que para Intendente en las seis elecciones ejecutivas: 45,5% contra 35,4% en 2003, 50,1% contra 27,6% en 2007, 47,2% contra 32,9% en 2011. Su techo en Intendente desde 1991 es 39,3% (2019).', go:'cargos:2007', gl:'Ver 2007'},
+  {h:'Un piso peronista estable', p:'Desde 2013 su voto se mueve entre unos 18.000 y 34.000. En 2023 y 2025 fue casi igual: 24.577 a 25.381 en 2023 y 24.773 a 25.066 en 2025. El pico de 2019 (33.147 a 34.299) coincide con la unión de espacios que antes iban separados: en 2017 Unidad Ciudadana y 1 País sumaban 32.818 en Concejales.', go:'cargos:2019', gl:'Ver 2019'},
+  {h:'El corte de boleta se achicó', p:'En 2007 la UCR sacó 6.791 votos para Gobernador y 31.550 para Intendente; en 2011 Unión para el Desarrollo Social, 16.722 y 34.656. Desde 2015 la diferencia del espacio no peronista no pasa de 6.750 votos.', go:'cargos:2007', gl:'Ver 2007'},
+  {h:'Libertarios: crecen, pero pierden votos en lo local', p:'En Senadores pasaron de 5.600 votos en 2021 a 27.714 en 2025. En Concejales 2021, Avanza Libertad (4.819) y Acción Tandilense (6.368) sumaban 11.187, el 14,5%; en 2025 la lista de La Libertad Avanza sacó 24.521, el 34,9%. Pero en 2023 sacaron 4.138 votos menos para Intendente que para Gobernador (28,7% a 23,0%) y en 2025, 3.193 menos para Concejales que para Senadores (41,1% a 34,9%). Juntos por el Cambio ganó 6.750 votos al pasar a Intendente en 2023.', go:'cargos:2025', gl:'Ver 2025'},
+  {h:'En 2025 el voto local se dispersó', p:'Somos Buenos Aires sacó 1.256 votos más en Concejales que en Senadores, y Espacio Abierto para el Desarrollo y la Integración Social (7.080, 10,1%) solo se presentó para Concejales. Los archivos no dicen de dónde viene ese voto.', go:'cargos:2025', gl:'Ver 2025'},
+  {h:'En las elecciones intermedias vota menos gente', p:'Los votos emitidos bajaron 9,4% de 2019 a 2021 (89.144 a 80.805) y 16,9% de 2023 a 2025 (90.108 a 74.877; el archivo 2025 no trae nulos). Entre 2023 y 2025 el voto peronista casi no cambió, así que la caída se concentra en el resto.', go:'historia:2025', gl:'Ver la serie'},
+  {h:'El blanco depende del cargo', p:'El cargo municipal tiene menos blanco que el provincial en 10 de las 11 comparaciones. En Diputados provinciales llegó a 24,7% (2007) y en 2021 hubo 6.810 blancos en Senadores contra 2.044 en Concejales.', go:'cargos:2007', gl:'Ver 2007'}
+ ],
+ cur: [
+  {h:'Las elecciones más ajustadas', p:'252 votos en Concejales 2025, 309 en Intendente 2003 y 794 en 1983. En Senadores 2013 tres fuerzas quedaron entre 20.369 y 22.075 votos (29,8%, 28,1% y 27,5%).', go:'eleccion:2013', gl:'Ver 2013'},
+  {h:'Misma jornada, distinto ganador', p:'En 2025 La Libertad Avanza ganó Senadores por 2.648 votos y Fuerza Patria ganó Concejales por 252.', go:'cargos:2025', gl:'Ver 2025'},
+  {h:'La UCR de 2007 multiplicó por 4,6', p:'Sacó 6.791 votos para Gobernador y 31.550 para Intendente.', go:'cargos:2007', gl:'Ver 2007'},
+  {h:'Peronismo en dos listas', p:'En Senadores 2005 el Frente para la Victoria (47,5%) y el Frente Justicialista (13,2%) suman 60,7%, la mayor suma peronista de la serie. En Concejales ese año, 42,2%.', go:'cargos:2005', gl:'Ver 2005'},
+  {h:'Zanatelli, tres sellos', p:'Fue elegido Intendente en 1991 (Fuerza Republicana), 1995 (Apertura Independiente) y 1999 (Acción por la República). Apertura Independiente pasó de 40,4% en 1995 a 7,7% en 2003 y 2,3% en 2007.', go:'eleccion:1995', gl:'Ver 1995'},
+  {h:'Los nulos de 2001 superaron a todas las listas', p:'Fueron 14.081; la lista más votada tuvo 9.952.', go:'eleccion:2001', gl:'Ver 2001'},
+  {h:'La oferta se achicó', p:'En 2001 hubo 16 listas con votos para Concejales; en 2023 solo 4 para Intendente.', go:'eleccion:2023', gl:'Ver 2023'},
+  {h:'Las listas locales rondan entre 3% y 10%', p:'Acción Municipalista de Tandil sacó 3,1% en 1983, 6,3% en 1985 y 3,3% en 1987; Tandil para Todos, 4,4% en 2009; Acción Tandilense, 8,2% en 2021; Espacio Abierto, 10,1% en 2025.', go:'eleccion:2021', gl:'Ver 2021'}
+ ]
+};
+S.l = 'tend';
+function viewLectura(){
+  const items = LEC[S.l];
+  const seg = [['tend','Tendencias'],['etapas','Etapas'],['cur','Curiosidades']].map(([k, n]) => `<button data-l="${k}" aria-pressed="${S.l === k}">${n}</button>`).join('');
+  const cards = items.map(i => `<article class="lc">${i.y ? `<div class="yr">${i.y}</div>` : ''}<h3>${esc(i.h)}</h3><p>${esc(i.p)}</p>${i.go ? `<button class="go" data-go="${i.go}">${esc(i.gl)} →</button>` : ''}</article>`).join('');
+  return `<div class="tools" style="margin-top:6px"><h2 style="margin:0">Lectura</h2><div class="seg" role="group" aria-label="Tema">${seg}</div></div><div class="lgrid">${cards}</div>`;
+}
+
+
+function csvText(scope){
+  const q = s => '"' + String(s).replace(/"/g, '""') + '"';
+  const out = ['eleccion;cargo;lista;familia;votos;pct_votos_positivos;pct_sobre_emitidos'];
+  const ys = scope === 'cur' ? [S.year] : years;
+  ys.forEach(y => {
+    const cs = scope === 'cur' ? [S.cargo] : cargosOf(y);
+    cs.forEach(c => {
+      const st = stats(y, c);
+      st.l.forEach(x => out.push([y, q(c), q(x[0]), q(FAM[x[2]]), x[1], (x[1] / st.P * 100).toFixed(2).replace('.', ','), (x[1] / st.E * 100).toFixed(2).replace('.', ',')].join(';')));
+      out.push([y, q(c), q('Voto en blanco'), '', st.b, '', (st.b / st.E * 100).toFixed(2).replace('.', ',')].join(';'));
+      if (st.n !== null) out.push([y, q(c), q('Votos nulos'), '', st.n, '', (st.n / st.E * 100).toFixed(2).replace('.', ',')].join(';'));
+    });
+  });
+  return out.join('\n');
+}
+function doExport(kind){
+  const text = csvText(kind === 'cur' ? 'cur' : 'all');
+  S.exp = text;
+  const label = kind === 'cur' ? 'esta elección (' + S.year + ', ' + S.cargo + ')' : 'todas las elecciones';
+  if (kind === 'dl') {
+    S.expMsg = 'Se intentó descargar tandil-elecciones.csv. Si no se descargó, usá Copiar o seleccioná el texto de abajo.';
+    try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + text], {type: 'text/csv;charset=utf-8'})); a.download = 'tandil-elecciones.csv'; document.body.appendChild(a); a.click(); a.remove(); } catch(e){}
+    return;
+  }
+  S.expMsg = 'Preparado: ' + label + '.';
+  try {
+    navigator.clipboard.writeText(text).then(() => { S.expMsg = 'Copiado al portapapeles: ' + label + '.'; render(); }, () => { S.expMsg = 'No se pudo copiar solo. Tocá el texto de abajo, seleccioná todo y copialo.'; render(); });
+  } catch(e) { S.expMsg = 'No se pudo copiar solo. Tocá el texto de abajo, seleccioná todo y copialo.'; }
+}
+
+function viewNotas(){
+  return `<div class="split n"><section class="card exp">
+    <h2>Exportar datos</h2>
+    <p class="sec">CSV con separador punto y coma, listo para Excel o Google Sheets: elección, cargo, lista, familia, votos y porcentajes.</p>
+    <button class="act" data-exp="cur">Copiar CSV de esta elección (${esc(S.year)}, ${esc(S.cargo)})</button>
+    <button class="act" data-exp="all">Copiar CSV de las ${years.length} elecciones</button>
+    <button class="act alt" data-exp="dl">Descargar CSV</button>
+    <div class="msg" role="status">${esc(S.expMsg || '')}</div>
+    ${S.exp ? `<textarea id="exp-text" readonly aria-label="Datos en CSV">${esc(S.exp)}</textarea>` : ''}
+  </section>
+  <section class="card exp"><h2>Importar elecciones nuevas</h2><p class="sec">Subí un CSV con el mismo formato que el exportado (separador «;»). Las elecciones nuevas se suman a las existentes y quedan guardadas en este navegador.</p><input type="file" id="imp-file" accept=".csv,text/csv" aria-label="Archivo CSV"><div class="msg" role="status">${esc(S.impMsg || '')}</div><button class="act alt" data-imp="1">Quitar datos importados</button></section>
+  <section class="card prose">
+    <h2>Qué hay en esta app</h2>
+    <p>Resultados del distrito Tandil (sección electoral 5) en 22 elecciones: el PDF de la Junta Electoral para 1983-2001 y doce archivos CSV para 2003-2025. Los porcentajes son sobre votos positivos; blancos y nulos se calculan sobre el total emitido.</p>
+    <h2>Límites</h2>
+    <ul>
+      <li>No hay datos por circuito ni por mesa: cada archivo trae el total del distrito.</li>
+      <li>Los años de Intendente traen Gobernador, Diputados e Intendente. Los intermedios traen Senadores y Concejales (2009, solo Concejales). No se puede comparar Intendente con Concejales del mismo día.</li>
+      <li>De 1983 a 2001 hay una sola columna por lista municipal.</li>
+      <li>La participación solo se calcula hasta 2001; de 1985 a 1995 el padrón se reconstruyó del umbral que informa la Junta.</li>
+      <li>Los archivos no traen candidatos. Los colores agrupan listas por familia según una lectura propia; las alianzas y continuidades conviene confirmarlas.</li>
+    </ul>
+    <h2>Qué agrupa cada color</h2>
+    ${FAM.map((f, i) => `<div class="row" style="padding-block:5px"><div class="n"><i style="background:var(--f${i})"></i><em><b>${f}.</b> ${FAMHELP[i]}</em></div><div></div></div>`).join('')}
+  </section></div>`;
+}
+
+/* ===== Análisis ===== */
+Object.assign(S, {an:'comp', a1:'2021|Concejales', a2:'2025|Concejales', fq:'3', sk:'2025|Concejales', sel:[], bk:'2025|Concejales', ba:0, bb:1, ck:'2025|Concejales', cn:'10', cm:'dh', cu:'0', q:''});
+const K = k => k.split('|');
+const ELS = () => years.flatMap(y => cargosOf(y).map(c => [y, c]));
+const selEl = (n, lab, only) => `<label class="fld">${lab}<select class="sel" data-s="${n}">${ELS().filter(([y, c]) => !only || /Concejales/.test(c)).map(([y, c]) => `<option value="${y}|${c}"${S[n] === y + '|' + c ? ' selected' : ''}>${y} · ${esc(SHORT[c])}</option>`).join('')}</select></label>`;
+const lstEl = (n, lab, st) => `<label class="fld">${lab}<select class="sel" data-s="${n}">${st.l.map((x, i) => `<option value="${i}"${+S[n] === i ? ' selected' : ''}>${i + 1}. ${esc(x[0])}</option>`).join('')}</select></label>`;
+const dv = v => (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v));
+const dp = v => (v > 0 ? '+' : v < 0 ? '−' : '') + pc(Math.abs(v)).replace('%', '');
+const dot = i => `<i class="dot" style="background:var(--f${i})"></i>`;
+const nz = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const famVotes = (y, c) => { const f = [0,0,0,0,0,0]; stats(y, c).l.forEach(x => { f[x[2]] += x[1]; }); return f; };
+
+function aComp(){
+  const [y1, c1] = K(S.a1), [y2, c2] = K(S.a2), A = stats(y1, c1), B = stats(y2, c2), fa = famVotes(y1, c1), fb = famVotes(y2, c2);
+  const head = `<tr><th></th><th>${y1} ${esc(SHORT[c1])}</th><th>${y2} ${esc(SHORT[c2])}</th><th>Dif. pts</th><th>Dif. votos</th></tr>`;
+  const rows = FAM.map((f, i) => (!fa[i] && !fb[i]) ? '' : `<tr><td>${dot(i)}${f}</td><td>${pc(fa[i] / A.P * 100)}</td><td>${pc(fb[i] / B.P * 100)}</td><td><b>${dp(fb[i] / B.P * 100 - fa[i] / A.P * 100)}</b></td><td>${dv(fb[i] - fa[i])}</td></tr>`).join('');
+  const mb = new Map(B.l.map(x => [x[0], x]));
+  const com = A.l.filter(x => mb.has(x[0])).slice(0, 8).map(x => { const b = mb.get(x[0]), pa = x[1] / A.P * 100, pb = b[1] / B.P * 100; return `<tr><td>${dot(x[2])}${esc(x[0])}</td><td>${pc(pa)}</td><td>${pc(pb)}</td><td><b>${dp(pb - pa)}</b></td><td>${dv(b[1] - x[1])}</td></tr>`; }).join('');
+  return `<section class="card"><h2>Comparar dos elecciones</h2><div class="flds">${selEl('a1', 'Elección A')}${selEl('a2', 'Elección B')}</div>
+  <p class="sec">Porcentajes sobre votos positivos. La diferencia es B menos A.</p>
+  <div class="scroll"><table class="tbl">${head}${rows}</table></div>
+  <p class="delta">Votos emitidos: <b>${fmt(A.E)}</b> → <b>${fmt(B.E)}</b> (${dv(B.E - A.E)}). En blanco: <b>${pc(A.b / A.E * 100)}</b> → <b>${pc(B.b / B.E * 100)}</b> del total.</p></section>
+  ${com ? `<section class="card"><h2>Listas con el mismo nombre en ambas</h2><div class="scroll"><table class="tbl">${head}${com}</table></div></section>` : ''}`;
+}
+function aLista(){
+  const k = +S.fq, cols = [['Gobernador','Gob.'],['Senadores prov.','Sen.'],['Diputados prov.','Dip.'],['Intendente','Int.'],['Intendente y Concejales','I+C'],['Concejales','Conc.']];
+  const rows = [...years].reverse().map(y => `<tr><td><b>${y}</b></td>${cols.map(([c]) => { if (!D[y][c]) return '<td>·</td>'; const v = famShares(y, c)[k]; return `<td style="--w:${Math.min(v, 100)}%" title="${esc(c)}">${pc(v)}</td>`; }).join('')}</tr>`).join('');
+  return `<section class="card"><h2>Una familia en todos los cargos</h2><div class="flds"><label class="fld">Familia<select class="sel" data-s="fq">${FAM.map((f, i) => `<option value="${i}"${k === i ? ' selected' : ''}>${f}</option>`).join('')}</select></label></div>
+  <p class="sec">% de votos positivos de la familia, por elección y cargo. I+C: Intendente y Concejales en una sola boleta. «·»: ese cargo no se votó.</p>
+  <div class="scroll"><table class="tbl fam" style="--fk:var(--f${k})"><tr><th></th>${cols.map(c => `<th>${c[1]}</th>`).join('')}</tr>${rows}</table></div></section>`;
+}
+function aSuma(){
+  const [y, c] = K(S.sk), st = stats(y, c), sel = S.sel.filter(i => i < st.l.length), sum = sel.reduce((s, i) => s + st.l[i][1], 0);
+  const chips = st.l.map((x, i) => `<button class="chip sm pick" data-sl="${i}" aria-pressed="${sel.includes(i)}">${dot(x[2])}${esc(x[0])} · ${pc(x[1] / st.P * 100)}</button>`).join('');
+  const rest = st.l.findIndex((x, i) => !sel.includes(i));
+  const res = sel.length ? `<div class="stats"><div class="stat"><b>${fmt(sum)}</b><span>votos sumados</span></div><div class="stat"><b>${pc(sum / st.P * 100)}</b><span>de los positivos</span></div><div class="stat"><b>${pc(sum / st.E * 100)}</b><span>de los emitidos</span></div></div>${rest >= 0 ? `<p class="delta">La lista más votada que no sumaste es ${esc(st.l[rest][0])}, con <b>${fmt(st.l[rest][1])}</b> votos. Diferencia: <b>${dv(sum - st.l[rest][1])}</b>.</p>` : ''}` : '<p class="sub">Tocá las listas que quieras sumar.</p>';
+  return `<section class="card"><h2>Sumar listas</h2><div class="flds">${selEl('sk', 'Elección')}</div><div class="picks">${chips}</div>${res}<div class="note">Es la suma de votos de esa elección. No indica que los votantes de cada lista habrían votado a una lista conjunta.</div></section>`;
+}
+function aBrecha(){
+  const [y, c] = K(S.bk), st = stats(y, c), a = Math.min(+S.ba, st.l.length - 1), b = Math.min(+S.bb, st.l.length - 1), la = st.l[a], lb = st.l[b], m = Math.abs(la[1] - lb[1]), lead = la[1] >= lb[1] ? la : lb, trail = lead === la ? lb : la;
+  const eq = (n, lab) => n ? `<div class="stat"><b>${pc(m / n * 100)}</b><span>${lab}</span></div>` : '';
+  const out = a === b ? '<p class="sub">Elegí dos listas distintas.</p>' : `<div class="win" style="font-size:22px">${fmt(m)} votos de diferencia</div><p class="sub">${esc(lead[0])} sobre ${esc(trail[0])}: ${pc(m / st.P * 100).replace('%', ' puntos')} de los votos positivos.</p>
+  <div class="stats"><div class="stat"><b>${fmt(Math.floor(m / 2) + 1)}</b><span>votos que tendrían que pasar de una a otra para dar vuelta el resultado</span></div>${eq(st.b, 'de los votos en blanco')}${eq(st.n, 'de los votos nulos')}${eq(st.E, 'de los emitidos')}</div>`;
+  return `<section class="card"><h2>Calculadora de brecha</h2><div class="flds">${selEl('bk', 'Elección')}${lstEl('ba', 'Lista A', st)}${lstEl('bb', 'Lista B', st)}</div>${out}</section>`;
+}
+function aBancas(){
+  const [y, c] = K(S.ck), st = stats(y, c), N = Math.max(1, Math.min(60, parseInt(S.cn) || 1)), u = parseFloat(String(S.cu).replace(',', '.')) || 0;
+  const el = st.l.map(x => ({name: x[0], v: x[1], f: x[2], s: 0})).filter(x => x.v / st.P * 100 >= u), tot = el.reduce((s, x) => s + x.v, 0);
+  if (el.length) {
+    if (S.cm === 'dh') { for (let k = 0; k < N; k++) { let b = el[0]; el.forEach(x => { if (x.v / (x.s + 1) > b.v / (b.s + 1)) b = x; }); b.s++; } }
+    else { const q = tot / N; el.forEach(x => { x.s = Math.floor(x.v / q); x.r = x.v / q - x.s; }); const left = N - el.reduce((s, x) => s + x.s, 0); [...el].sort((a, b) => b.r - a.r).slice(0, left).forEach(x => x.s++); }
+  }
+  const win = el.filter(x => x.s > 0), mx = Math.max(1, ...win.map(x => x.s));
+  const rows = win.map(x => bar(x.name, x.f, x.s, mx, `${x.s} ${x.s === 1 ? 'banca' : 'bancas'} · ${pc(x.v / st.P * 100)}`)).join('');
+  return `<section class="card"><h2>Simulador de bancas</h2><div class="flds">${selEl('ck', 'Elección', true)}<label class="fld">Bancas a repartir<input class="sel" id="f-cn" data-s="cn" type="number" min="1" max="60" inputmode="numeric" value="${esc(S.cn)}"></label><label class="fld">Método<select class="sel" data-s="cm"><option value="dh"${S.cm === 'dh' ? ' selected' : ''}>D'Hondt</option><option value="hare"${S.cm === 'hare' ? ' selected' : ''}>Cociente simple (Hare)</option></select></label><label class="fld">Umbral (% de positivos)<input class="sel" id="f-cu" data-s="cu" inputmode="decimal" value="${esc(S.cu)}"></label></div>
+  ${rows || '<p class="sub">Ninguna lista supera el umbral.</p>'}${win.length && el.length > win.length ? `<p class="sub">${el.length - win.length} listas sin banca.</p>` : ''}
+  <div class="note">Simulación con los votos del distrito. Los archivos no traen las bancas: confirmá cantidad, fórmula y umbral con la normativa y la Junta Electoral.</div></section>`;
+}
+function aBuscar(){
+  const q = nz(S.q.trim()); let rows = [], tot = 0;
+  if (q.length > 1) [...years].reverse().forEach(y => cargosOf(y).forEach(c => { const st = stats(y, c); st.l.forEach(x => { if (nz(x[0]).includes(q)) { tot++; if (rows.length < 80) rows.push(`<tr><td>${y}</td><td>${esc(SHORT[c])}</td><td>${dot(x[2])}${esc(x[0])}</td><td>${pc(x[1] / st.P * 100)}</td><td>${fmt(x[1])}</td></tr>`); } }); }));
+  return `<section class="card"><h2>Buscar una lista</h2><label class="fld">Nombre o parte del nombre<input class="sel" id="f-q" data-s="q" type="search" autocomplete="off" placeholder="Ej.: Apertura, Libertad, Unión" value="${esc(S.q)}"></label>
+  ${q.length > 1 ? `<p class="sec" style="margin-top:10px">${tot} resultados${tot > 80 ? ' (se muestran los 80 más recientes)' : ''}.</p><div class="scroll"><table class="tbl l3"><tr><th>Año</th><th>Cargo</th><th>Lista</th><th>%</th><th>Votos</th></tr>${rows.join('')}</table></div>` : '<p class="sub" style="margin-top:10px">Escribí al menos 2 letras.</p>'}</section>`;
+}
+function viewAnalisis(){
+  const tabs = [['comp','Comparar'],['lista','Por familia'],['suma','Sumar listas'],['brecha','Brecha'],['bancas','Bancas'],['buscar','Buscar']];
+  return `<div class="chips" role="group" aria-label="Herramienta">${tabs.map(([k, n]) => `<button class="chip" data-an="${k}" aria-pressed="${S.an === k}">${n}</button>`).join('')}</div>` + ({comp: aComp, lista: aLista, suma: aSuma, brecha: aBrecha, bancas: aBancas, buscar: aBuscar}[S.an])();
+}
+
+/* ===== Compartir ===== */
+function sumText(){ const st = stats(S.year, S.cargo); return `Tandil ${S.year} · ${S.cargo}\n` + st.l.slice(0, 6).map(x => `${x[0]}: ${pc(x[1] / st.P * 100)} (${fmt(x[1])})`).join('\n') + `\nVoto en blanco: ${pc(st.b / st.E * 100)} del total`; }
+function drawImg(){
+  const st = stats(S.year, S.cargo), L = st.l.slice(0, 8), W = 1080, H = 260 + L.length * 92 + 90, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'), P = ['#a3afba','#3777c2','#cf4638','#7c4cd4','#d49a12','#2a9a86'], T = 'Archivo, Arial, sans-serif', B = '"Public Sans", Arial, sans-serif';
+  g.fillStyle = '#eef1f4'; g.fillRect(0, 0, W, H); g.fillStyle = '#15212c'; g.font = '800 58px ' + T; g.fillText('Tandil Vota', 60, 100);
+  g.fillStyle = '#5a6a78'; g.font = '500 34px ' + B; g.fillText(`${S.year} · ${S.cargo}`, 60, 156);
+  L.forEach((x, i) => { const t = 240 + i * 92; let n = x[0]; g.font = '500 30px ' + B; while (g.measureText(n).width > 780 && n.length > 4) n = n.slice(0, -2); if (n !== x[0]) n += '…';
+    g.fillStyle = '#15212c'; g.fillText(n, 60, t); g.textAlign = 'right'; g.font = '700 30px ' + B; g.fillText(pc(x[1] / st.P * 100), W - 60, t); g.textAlign = 'left';
+    g.fillStyle = '#dbe2e8'; g.fillRect(60, t + 14, W - 120, 16); g.fillStyle = P[x[2]]; g.fillRect(60, t + 14, (W - 120) * x[1] / L[0][1], 16); });
+  g.fillStyle = '#5a6a78'; g.font = '26px ' + B; g.fillText(`% sobre votos positivos · Blanco: ${pc(st.b / st.E * 100)} del total`, 60, H - 40);
+  return cv;
+}
+async function doShare(k){
+  if (k === 'print') { window.print(); return; }
+  const text = sumText();
+  try {
+    if (k === 'img') {
+      const blob = await new Promise(r => drawImg().toBlob(r, 'image/png')), f = new File([blob], `tandil-${S.year}.png`, {type: 'image/png'});
+      if (navigator.canShare && navigator.canShare({files: [f]})) { await navigator.share({files: [f], text}); return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); S.shMsg = 'Imagen descargada.'; render(); return;
+    }
+    if (navigator.share) { await navigator.share({text}); return; }
+    await navigator.clipboard.writeText(text); S.shMsg = 'Resumen copiado.'; render();
+  } catch(e) {}
+}
+
+/* ===== Importar CSV ===== */
+function parseCSV(t){
+  const R = []; let r = [], f = '', q = false; t = t.replace(/^\uFEFF/, '');
+  for (let i = 0; i < t.length; i++) { const ch = t[i];
+    if (q) { if (ch === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+    else if (ch === '"') q = true; else if (ch === ';') { r.push(f); f = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; r.push(f); f = ''; if (r.some(v => v !== '')) R.push(r); r = []; }
+    else f += ch; }
+  r.push(f); if (r.some(v => v !== '')) R.push(r); return R;
+}
+function importCSV(t){
+  const X = {}; let bad = 0;
+  parseCSV(t).slice(1).forEach(r => { const [y, c, n, f, v] = r, votes = parseInt(String(v).replace(/[.\s]/g, ''), 10);
+    if (!/^\d{4}$/.test(y) || !ORDER.includes(c) || isNaN(votes)) { bad++; return; }
+    X[y] = X[y] || {}; const e = X[y][c] = X[y][c] || {l: [], b: 0, n: null};
+    if (n === 'Voto en blanco') e.b = votes; else if (n === 'Votos nulos') e.n = votes; else e.l.push([n, votes, Math.max(0, FAM.indexOf(f))]); });
+  const ys = Object.keys(X); if (!ys.length) return 'No se encontraron filas válidas. Usá el formato del CSV que exporta esta app.';
+  ys.forEach(y => Object.values(X[y]).forEach(e => { e.l.sort((a, b) => b[1] - a[1]); if (e.n === null) e.n = 0; }));
+  let old = {}; try { old = JSON.parse(localStorage.getItem('tv-extra') || '{}'); } catch(e) {}
+  ys.forEach(y => { old[y] = Object.assign(old[y] || {}, X[y]); });
+  try { localStorage.setItem('tv-extra', JSON.stringify(old)); } catch(e) { return 'No se pudo guardar en este navegador.'; }
+  setTimeout(() => location.reload(), 900);
+  return `Importado: ${ys.join(', ')}${bad ? ` (${bad} filas ignoradas)` : ''}. Recargando…`;
+}
+function clearImport(){ try { localStorage.removeItem('tv-extra'); } catch(e) {} S.impMsg = 'Datos importados quitados. Recargando…'; setTimeout(() => location.reload(), 700); }
+document.addEventListener('change', e => { if (e.target.id === 'imp-file' && e.target.files[0]) e.target.files[0].text().then(t => { S.impMsg = importCSV(t); render(); }); });
+document.addEventListener('input', e => {
+  const t = e.target; if (!t.dataset || !t.dataset.s) return;
+  S[t.dataset.s] = t.value; if (t.dataset.s === 'sk') S.sel = []; if (t.dataset.s === 'bk') { S.ba = 0; S.bb = 1; }
+  const id = t.id, p = t.selectionStart; render();
+  if (id) { const n = document.getElementById(id); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch(err) {} } }
+});
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+function render(){
+  const app = $('#app'); const hs = $('#hsub'); if (hs) hs.innerHTML = `<span class="yrs">${years[0]}-${years[years.length - 1]} · </span>${years.length} elecciones`;
+  app.innerHTML = {eleccion: viewEleccion, cargos: viewCargos, historia: viewHistoria, lectura: viewLectura, analisis: viewAnalisis, notas: viewNotas}[S.tab]();
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === S.tab ? 'page' : 'false'));
+  const sel = app.querySelector('.chip[aria-pressed="true"]');
+  if (sel && sel.parentElement.scrollWidth > sel.parentElement.clientWidth) { try { sel.parentElement.scrollLeft = sel.offsetLeft - sel.parentElement.clientWidth / 2 + sel.offsetWidth / 2; } catch(e){} }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab],[data-exp],[data-l],[data-go],[data-y],[data-c],[data-pct],[data-all],[data-cy],[data-cp],[data-hy],[data-m],[data-open],[data-an],[data-sl],[data-sh],[data-imp]');
+  if (!t) return;
+  const d = t.dataset; if (!d.sh) S.shMsg = '';
+  if (d.tab) { S.tab = d.tab; try { history.replaceState(null, '', '#' + d.tab); } catch(err){} window.scrollTo(0, 0); }
+  else if (d.exp) doExport(d.exp);
+  else if (d.an) S.an = d.an;
+  else if (d.sl) { const i = +d.sl; S.sel = S.sel.includes(i) ? S.sel.filter(x => x !== i) : S.sel.concat(i); }
+  else if (d.sh) doShare(d.sh);
+  else if (d.imp) clearImport();
+  else if (d.l) S.l = d.l;
+  else if (d.go) { const [tb, yr] = d.go.split(':'); S.tab = tb; if (tb === 'eleccion') { S.year = yr; S.cargo = muni(yr); S.all = false; } else if (tb === 'cargos') S.cy = yr; else if (tb === 'historia') S.hy = yr; try { history.replaceState(null, '', '#' + tb); } catch(err){} window.scrollTo(0, 0); }
+  else if (d.y) { S.year = d.y; S.all = false; S.cargo = muni(d.y); }
+  else if (d.c) { S.cargo = d.c; S.all = false; }
+  else if (d.pct) S.pct = d.pct === '1';
+  else if (d.all) S.all = d.all === '1';
+  else if (d.cy) S.cy = d.cy;
+  else if (d.cp) S.cpct = d.cp === '1';
+  else if (d.hy) S.hy = d.hy;
+  else if (d.m) S.metric = d.m;
+  else if (d.open) { S.year = d.open; S.cargo = muni(d.open); S.all = false; S.tab = 'eleccion'; window.scrollTo(0, 0); }
+  render();
+});
+render();
+</script>
+
+<script>
+(function(){
+  const root = document.documentElement, mq = matchMedia('(prefers-color-scheme: dark)'), btn = document.getElementById('theme'), meta = document.querySelector('meta[name="theme-color"]');
+  const saved = () => { try { return localStorage.getItem('tv-theme'); } catch(e){ return null; } };
+  const apply = t => { root.dataset.theme = t; btn.setAttribute('aria-label', t === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'); if (meta) meta.content = t === 'dark' ? '#0f161d' : '#eef1f4'; };
+  apply(root.dataset.theme || (mq.matches ? 'dark' : 'light'));
+  btn.addEventListener('click', () => { const t = root.dataset.theme === 'dark' ? 'light' : 'dark'; apply(t); try { localStorage.setItem('tv-theme', t); } catch(e){} });
+  if (mq.addEventListener) mq.addEventListener('change', e => { if (!saved()) apply(e.matches ? 'dark' : 'light'); });
+})();
+</script>
